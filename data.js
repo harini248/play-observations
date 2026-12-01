@@ -21,10 +21,14 @@ window.FOCUS_AREA = { label: "Northeastern", lat: 42.3412, lng: -71.0885, radius
 window.SELECT_ZOOM = 16.3;
 
 window.OBSERVATIONS = [
+  // `id` is used in the detail-page link (observation.html?id=...).
+  // `reports` links this observation to weekly reports (1–4), with a one-line reason shown on the detail page.
   // `area` is the short name shown on the edge chip when the point is off-screen.
   {
     category: "humor",
+    id: "dog",
     title: "Playing with Dog",
+    reports: [{ week: 2, why: "Trust and comfort made the play feel safe, the same conditions the acting circle needed." }],
     description: "Tug-of-war with a stuffed toy: one person, one dog.",
     when: "Tue, Oct 6, 3:50 am",
     where: "Home, Brighton",
@@ -35,7 +39,9 @@ window.OBSERVATIONS = [
   },
   {
     category: "humor",
+    id: "pumpkin-cheesecake",
     title: "Pumpkin Cheesecake",
+    reports: [{ week: 4, why: "Play that needs a reason or a plan to start, and how much our surroundings decide that." }],
     description: "Three roommates split the last of a pumpkin cheesecake to see who would end up with the final bite.",
     when: "Fri, Sep 11, 3:26 pm",
     where: "Dorm room, West Village H",
@@ -46,7 +52,9 @@ window.OBSERVATIONS = [
   },
   {
     category: "humor",
+    id: "carrying-furniture",
     title: "Carrying Furniture",
+    reports: [{ week: 2, why: "Strangers joined in and turned a chore into a shared “side quest”: play built between people." }],
     description: "Roommates find a couch on the curb and recruit two passing students to help carry it home.",
     when: "Sun, Oct 4, 2:30 am",
     where: "Huntington Avenue",
@@ -57,7 +65,9 @@ window.OBSERVATIONS = [
   },
   {
     category: "focus",
+    id: "juggling",
     title: "Juggling",
+    reports: [{ week: 1, why: "This is the Krentzman Quad juggler from Week 1, adding a fourth ball for no reason but curiosity." }],
     description: "A student practices juggling tricks on a campus quad while people walk by or stop to watch.",
     when: "Mon, Sep 14, 2:30 pm",
     where: "Krentzman Quad",
@@ -68,7 +78,9 @@ window.OBSERVATIONS = [
   },
   {
     category: "focus",
+    id: "zumba",
     title: "Zumba",
+    reports: [{ week: 2, why: "Being silly in front of others feels safe when everyone is doing it." }, { week: 4, why: "The room’s shared energy pulls people in, like the BC tailgate." }],
     description: "A Zumba class dancing together at the gym.",
     when: "Tue, Oct 13, 7:00 pm",
     where: "Marino Center",
@@ -79,7 +91,9 @@ window.OBSERVATIONS = [
   },
   {
     category: "awe",
+    id: "rain-stick",
     title: "Rain Stick",
+    reports: [{ week: 1, why: "Like the rain chains case study: an object whose sound gives people more to notice." }],
     description: "One person flips the class rain stick installation in the library to hear it.",
     when: "Tue, Oct 13, 3:00 pm",
     where: "Snell Library",
@@ -90,7 +104,9 @@ window.OBSERVATIONS = [
   },
   {
     category: "focus",
+    id: "cambia",
     title: "Cambia on the Mountain",
+    reports: [{ week: 3, why: "A tiring climb that still felt like play, the same idea as the Great Blue Hill hike." }],
     description: "Five friends play a card game at the summit after a tiring hike.",
     when: "Sat, Oct 10, 4:06 pm",
     where: "Mt. Pemigewasset, NH",

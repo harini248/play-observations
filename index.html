@@ -25,6 +25,7 @@
 
   <main class="observations">
     <h1>Play Observations</h1>
+    <p class="intro"><span class="intro-def"></span> <a class="intro-link" href="play.html">How my definition evolved →</a></p>
 
     <div class="map-wrap">
     <section class="stage is-top" aria-label="Map of play observations">
@@ -59,16 +60,27 @@
         </dl>
         <p class="card-insight-label">Insight</p>
         <p class="card-insight"></p>
+        <a class="card-more" href="#">View full observation →</a>
       </article>
 
     </section>
     <ul class="legend"></ul>
     </div>
+
+    <section class="everywhere" aria-labelledby="everywhere-title">
+      <p class="eyebrow">My Observations</p>
+      <h2 id="everywhere-title">Play is Everywhere.</h2>
+      <p class="lede">Over the course of 4–5 weeks, I recorded observations of play in the real world. Pick one to find it on the map, or open it for the full story.</p>
+      <div class="deck" role="list"></div>
+    </section>
   </main>
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="data.js"></script>
+  <script src="reports.js"></script>
+  <script src="basemap.js"></script>
   <script src="nav.js"></script>
   <script src="map.js"></script>
+  <script src="deck.js"></script>
 </body>
 </html>

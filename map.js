@@ -1,11 +1,9 @@
 {
   // ── Settings ──
-  const STYLE_URL = "https://tiles.openfreemap.org/styles/positron"; // free map, no account needed
   const TILT = 68;               // degrees the map leans back in perspective view
   const APPEAR_DELAY = 1000;     // ms before dots appear
   const STAGGER = 110;           // ms between each dot
 
-  const B = window.MAP_BOUNDS;
   const FOCUS = window.FOCUS_AREA;
   const SELECT_ZOOM = window.SELECT_ZOOM || 16.3;
 
@@ -31,7 +29,7 @@
   // ── Map ──
   const map = new maplibregl.Map({
     container: mapEl,
-    style: STYLE_URL,
+    style: Basemap.STYLE_URL,
     center: [FOCUS.lng, FOCUS.lat],
     zoom: FOCUS.zoom,
     pitch: 0,
@@ -48,67 +46,7 @@
   map.keyboard.disableRotation();
   map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
 
-  // Restyle the base map to match the Figma design: white ground, grey streets, no labels.
-  function restyle() {
-    for (const l of map.getStyle().layers) {
-      const id = l.id, sl = l["source-layer"] || "", t = l.type;
-      try {
-        if (t === "symbol" || sl === "boundary" || sl === "aeroway" || sl === "mountain_peak") {
-          map.setLayoutProperty(id, "visibility", "none");
-        } else if (t === "background") {
-          map.setPaintProperty(id, "background-color", "#ffffff");
-        } else if (sl === "water" && t === "fill") {
-          map.setPaintProperty(id, "fill-color", "#e9e9e9");
-        } else if (sl === "waterway" && t === "line") {
-          map.setPaintProperty(id, "line-color", "#e2e2e2");
-        } else if (sl === "building" && t === "fill") {
-          map.setPaintProperty(id, "fill-color", "#f4f4f4");
-          map.setPaintProperty(id, "fill-outline-color", "#e8e8e8");
-        } else if ((sl === "landcover" || sl === "landuse" || sl === "park") && t === "fill") {
-          map.setPaintProperty(id, "fill-color", "#f6f6f6");
-        } else if (sl === "transportation" && t === "line") {
-          if (/casing/i.test(id)) map.setLayoutProperty(id, "visibility", "none");
-          else map.setPaintProperty(id, "line-color", /rail|transit/i.test(id) ? "#d4d4d4" : "#c2c2c2");
-        }
-      } catch (e) { /* a layer we don't need to touch */ }
-    }
-  }
-
-  // Dashed grid: 13 columns across the framed area, square cells, extended past the edges.
-  function gridGeoJSON() {
-    const toY = (lat) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
-    const toLat = (y) => (360 / Math.PI) * Math.atan(Math.exp(y)) - 90;
-    const cellLng = (B.east - B.west) / 13;
-    const cellY = (cellLng * Math.PI) / 180;
-    const yTop = toY(B.north), PAD = 14;
-    // stretch the grid so it also runs under far-away points
-    const lngsAll = OBSERVATIONS.map((o) => o.lng), latsAll = OBSERVATIONS.map((o) => o.lat);
-    const iMin = Math.min(-PAD, Math.floor((Math.min(...lngsAll) - B.west) / cellLng) - PAD);
-    const iMax = Math.max(13 + PAD, Math.ceil((Math.max(...lngsAll) - B.west) / cellLng) + PAD);
-    const jMin = Math.min(-PAD, Math.floor((yTop - toY(Math.max(...latsAll))) / cellY) - PAD);
-    const jMax = Math.max(9 + PAD, Math.ceil((yTop - toY(Math.min(...latsAll))) / cellY) + PAD);
-    const lngs = [], lats = [];
-    for (let i = iMin; i <= iMax; i++) lngs.push(B.west + i * cellLng);
-    for (let j = jMin; j <= jMax; j++) lats.push(toLat(yTop - j * cellY));
-    const w = lngs[0], e = lngs[lngs.length - 1], n = lats[0], s = lats[lats.length - 1];
-    const lines = [
-      ...lngs.map((x) => [[x, n], [x, s]]),
-      ...lats.map((y) => [[w, y], [e, y]]),
-    ];
-    return { type: "FeatureCollection", features: lines.map((c) => ({ type: "Feature", geometry: { type: "LineString", coordinates: c } })) };
-  }
-
-  map.on("style.load", () => {
-    restyle();
-    map.addSource("grid", { type: "geojson", data: gridGeoJSON() });
-    map.addLayer({
-      id: "grid",
-      type: "line",
-      source: "grid",
-      minzoom: 11.5,
-      paint: { "line-color": "#111", "line-width": 1.4, "line-dasharray": [4, 3], "line-opacity": 0.9 },
-    });
-  });
+  Basemap.apply(map);
 
   // ── Markers ──
   let pinClicked = false;
@@ -214,6 +152,7 @@
     card.querySelector(".c-where").textContent = o.where;
     card.querySelector(".c-people").textContent = o.people;
     card.querySelector(".card-insight").textContent = `“${o.insight}”`;
+    card.querySelector(".card-more").href = `observation.html?id=${encodeURIComponent(o.id)}`;
     card.hidden = false;
     placeCard();
     card.style.animation = "none";
@@ -332,6 +271,9 @@
     placeCard();
     updateEdges();
   });
+
+  // Let other parts of the page (the card deck) drive the map.
+  window.PlayMap = { select: (i) => select(i) };
 
   // ── Start: dots appear a second after the map has loaded ──
   setPersp(false);

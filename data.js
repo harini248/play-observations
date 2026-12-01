@@ -13,6 +13,12 @@ window.CATEGORIES = {
 // The area of Boston the map shows.
 window.MAP_BOUNDS = { north: 42.392, south: 42.316, west: -71.170, east: -71.020, zoom: 14 };
 
+// Where the map opens, and how close it zooms (1 = whole map).
+window.FOCUS_AREA = { label: "Northeastern", lat: 42.3412, lng: -71.0885, zoom: 2.6 };
+
+// How close the map zooms when a point is selected.
+window.SELECT_ZOOM = 3.6;
+
 window.OBSERVATIONS = [
   {
     category: "humor",

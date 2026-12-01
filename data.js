@@ -38,11 +38,11 @@ window.OBSERVATIONS = [
     title: "Pumpkin Cheesecake",
     description: "Three roommates split the last of a pumpkin cheesecake to see who would end up with the final bite.",
     when: "Fri, Sep 11, 3:26 pm",
-    where: "Dorm room",
+    where: "Dorm room, West Village H",
     people: "3",
     insight: "Play is not very common among my age group, unless it’s planned, like a board game, card game, video game, etc.",
-    area: "Dorm",
-    lat: 42.34211, lng: -71.09116,   // placeholder: Melvin Hall. Swap in the real dorm.
+    area: "West Village H",
+    lat: 42.3386, lng: -71.0922,
   },
   {
     category: "humor",

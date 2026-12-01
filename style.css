@@ -66,8 +66,9 @@ button { font: inherit; color: inherit; }
 .stage.is-dragging .plane { transition: none; }
 
 .tiles { position: absolute; inset: 0; }
+.tiles .t-far { opacity: .85; }
 .tiles img {
-  position: absolute; width: 256px; height: 256px;
+  position: absolute;
   /* lighten the base map so it reads like the Figma design */
   filter: grayscale(1) brightness(1.06) contrast(1.05);
   pointer-events: none;
@@ -76,8 +77,7 @@ button { font: inherit; color: inherit; }
 
 .grid { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .grid line {
-  stroke: #111; stroke-width: 1.8; stroke-dasharray: 12 9;
-  transition: opacity .6s;
+  stroke: #111;
 }
 
 .markers { position: absolute; inset: 0; transform-style: preserve-3d; }
@@ -123,9 +123,12 @@ button { font: inherit; color: inherit; }
 }
 .marker.is-active .pin { opacity: 1; }
 
-/* ── View toggle ────────────────────────────────────── */
-.view-toggle {
-  position: absolute; top: 16px; left: 16px; z-index: 5;
+/* ── Map controls ───────────────────────────────────── */
+.controls {
+  position: absolute; top: 16px; left: 16px; z-index: 7;
+  display: flex; flex-wrap: wrap; gap: 10px;
+}
+.view-toggle, .fit-btn {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 10px 16px;
   font-size: 16px;
@@ -134,8 +137,46 @@ button { font: inherit; color: inherit; }
   cursor: pointer;
   transition: background .2s;
 }
-.view-toggle:hover { background: #fff; }
-.view-toggle:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+.view-toggle:hover, .fit-btn:hover { background: #fff; }
+.view-toggle:focus-visible, .fit-btn:focus-visible, .zoom-ctrls button:focus-visible, .edge:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+.ico-fit { fill: none; stroke: #000; stroke-width: 1.4; transition: transform .3s; transform-origin: 8px 8px; }
+.fit-btn.is-back .ico-fit { transform: rotate(180deg) scale(.8); }
+
+.zoom-ctrls {
+  position: absolute; left: 16px; bottom: 26px; z-index: 7;
+  display: flex; flex-direction: column;
+  background: rgba(255, 255, 255, .94);
+  border: 1px dashed #000; border-radius: 14px; overflow: hidden;
+}
+.zoom-ctrls button {
+  width: 42px; height: 42px; padding: 0;
+  border: 0; background: none; font-size: 22px; line-height: 1; cursor: pointer;
+}
+.zoom-ctrls button + button { border-top: 1px dashed #000; }
+.zoom-ctrls button:hover { background: #f3f3f3; }
+
+/* ── Edge chips (points outside the view) ───────────── */
+.edges { position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0; transition: opacity .4s; }
+.edges.is-on { opacity: 1; }
+.edge {
+  position: absolute;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px 6px 8px;
+  transform: translate(-50%, -50%);
+  background: rgba(255, 255, 255, .96);
+  border: 1px dashed #000; border-radius: 999px;
+  font-size: 13px; white-space: nowrap;
+  pointer-events: auto; cursor: pointer;
+  animation: edge-nudge 2.4s ease-in-out 3;
+}
+.edge[hidden] { display: none; }
+.edge:hover { background: #fff; border-style: solid; }
+.edge .arrow { fill: none; stroke: #000; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.edge .dots { display: inline-flex; }
+.edge .dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--c); border: 1.5px solid #fff; }
+.edge .dots i + i { margin-left: -5px; }
+@keyframes edge-nudge { 0%, 70%, 100% { scale: 1; } 80% { scale: 1.08; } 90% { scale: .98; } }
+
 .view-toggle .ico {
   fill: none; stroke: #000; stroke-width: 1.4;
   transform-origin: 9px 9px;
@@ -160,7 +201,7 @@ button { font: inherit; color: inherit; }
 }
 
 .attribution {
-  position: absolute; left: 8px; bottom: 4px; z-index: 5; margin: 0;
+  position: absolute; left: 70px; bottom: 4px; z-index: 5; margin: 0;
   font-size: 10px; color: #888;
 }
 
@@ -226,7 +267,10 @@ button { font: inherit; color: inherit; }
   .observations h1 { font-size: 26px; margin: 18px 0 14px; }
   .map-wrap { margin: 0; }
   .stage { height: calc(100svh - 230px); min-height: 440px; }
-  .view-toggle { top: 10px; left: 10px; font-size: 14px; padding: 8px 12px; }
+  .controls { top: 10px; left: 10px; right: 10px; gap: 8px; }
+  .view-toggle, .fit-btn { font-size: 13.5px; padding: 8px 11px; gap: 6px; }
+  .zoom-ctrls { left: 10px; bottom: 22px; }
+  .edge { font-size: 12px; padding: 5px 10px 5px 7px; }
   .legend {
     position: static; display: flex; flex-wrap: wrap; justify-content: center;
     gap: 4px 16px; margin: 0; padding: 12px 14px;
@@ -240,6 +284,7 @@ button { font: inherit; color: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   .plane, .stand, .pin, .pop { transition-duration: 0s !important; }
+  .edge { animation: none; }
   .card { animation: none; }
 }
 .marker:not(.is-shown) .pin { pointer-events: none; }

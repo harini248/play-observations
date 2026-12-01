@@ -50,49 +50,14 @@ button { font: inherit; color: inherit; }
   perspective-origin: 50% 40%;
   background: #fff;
   touch-action: none;
-  cursor: grab;
   user-select: none;
 }
-.stage.is-dragging { cursor: grabbing; }
 
-.plane {
-  position: absolute;
-  left: 0; top: 0;
-  transform-origin: 0 0;
-  transform-style: preserve-3d;
-  transition: transform 1s cubic-bezier(.65, 0, .25, 1);
-  will-change: transform;
-}
-.stage.is-dragging .plane { transition: none; }
+.map { position: absolute; inset: 0; background: #fff; }
+.map canvas:focus { outline: none; }
+.maplibregl-ctrl-attrib { font-size: 10px; }
 
-.tiles { position: absolute; inset: 0; }
-.tiles .t-far { opacity: .85; }
-.tiles img {
-  position: absolute;
-  /* lighten the base map so it reads like the Figma design */
-  filter: grayscale(1) brightness(1.06) contrast(1.05);
-  pointer-events: none;
-  -webkit-user-drag: none;
-}
-
-.grid { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
-.grid line {
-  stroke: #111;
-}
-
-.markers { position: absolute; inset: 0; transform-style: preserve-3d; }
-.marker {
-  position: absolute; width: 0; height: 0;
-  transform-style: preserve-3d;
-}
-/* stands the pin upright when the map tilts, and keeps it the same on-screen size */
-.stand {
-  position: absolute; left: 0; top: 0; width: 0; height: 0;
-  transform-origin: 0 0;
-  transform: rotateX(calc(var(--tilt) * -1)) scale3d(var(--inv, 1), var(--inv, 1), var(--inv, 1));
-  transition: transform 1s cubic-bezier(.65, 0, .25, 1);
-}
-.stage.is-dragging .stand { transition: none; }
+.marker { width: 0; height: 0; }
 .pop {
   position: absolute; left: 0; top: 0; width: 0; height: 0;
   transform: scale(0); opacity: 0;
@@ -100,17 +65,18 @@ button { font: inherit; color: inherit; }
   transition: transform .5s cubic-bezier(.34, 1.56, .64, 1), opacity .35s ease;
 }
 .marker.is-shown .pop { transform: scale(1); opacity: 1; }
+.marker:not(.is-shown) .pin { pointer-events: none; }
 
 .pin {
   position: absolute; left: 0; top: 0;
   width: 34px; height: 34px;
   padding: 0; border: 0;
   background: var(--c);
-  opacity: .78;
+  opacity: .8;
   mix-blend-mode: multiply;
   border-radius: 50%;
   transform: translate(-50%, -50%) rotate(-45deg);
-  transition: border-radius .6s ease, transform .6s ease, opacity .2s;
+  transition: border-radius .6s ease, transform .6s ease, width .6s, height .6s, opacity .2s;
   cursor: pointer;
 }
 .pin:hover, .pin:focus-visible { opacity: 1; outline: none; }
@@ -121,6 +87,7 @@ button { font: inherit; color: inherit; }
   border-radius: 50% 50% 50% 0;
   transform: translate(-50%, calc(-50% - 27px)) rotate(-45deg);
 }
+.marker.is-active { z-index: 2; }
 .marker.is-active .pin { opacity: 1; }
 
 /* ── Map controls ───────────────────────────────────── */
@@ -187,7 +154,7 @@ button { font: inherit; color: inherit; }
 /* ── Legend ─────────────────────────────────────────── */
 .map-wrap { position: relative; margin: 0 20px; }
 .legend {
-  position: absolute; right: 10px; bottom: 28px; z-index: 5;
+  position: absolute; right: 10px; bottom: 34px; z-index: 5;
   margin: 0; padding: 14px 28px 14px 18px;
   list-style: none;
   background: rgba(255, 255, 255, .9);
@@ -200,10 +167,6 @@ button { font: inherit; color: inherit; }
   background: var(--c); opacity: .85; flex: none;
 }
 
-.attribution {
-  position: absolute; left: 70px; bottom: 4px; z-index: 5; margin: 0;
-  font-size: 10px; color: #888;
-}
 
 /* ── Info card ──────────────────────────────────────── */
 .card {
@@ -283,7 +246,7 @@ button { font: inherit; color: inherit; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .plane, .stand, .pin, .pop { transition-duration: 0s !important; }
+  .pin, .pop { transition-duration: 0s !important; }
   .edge { animation: none; }
   .card { animation: none; }
 }

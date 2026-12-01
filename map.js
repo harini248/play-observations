@@ -135,7 +135,7 @@
 
   // ── View state ──
   let persp = false, sel = -1;
-  const perspPadding = () => ({ top: mapEl.clientHeight * 0.3, bottom: 0, left: 0, right: 0 });
+  const perspPadding = () => ({ top: mapEl.clientHeight * (mapEl.clientWidth < 600 ? 0.5 : 0.38), bottom: 0, left: 0, right: 0 });
   const flatPadding = { top: 0, bottom: 0, left: 0, right: 0 };
 
   function setPersp(on) {
@@ -263,6 +263,23 @@
     return chips[k];
   }
 
+  // Points past the horizon (like New Hampshire) can't be drawn on the map, so hide them and use a chip.
+  function horizonY() {
+    try {
+      if (map.getPitch() <= 0) return -Infinity;
+      const pad = map.getPadding(), t = map.transform;
+      return t.height / 2 + (pad.top - pad.bottom) / 2 - t.getHorizon();
+    } catch (e) { return -Infinity; }
+  }
+  function updateHorizon() {
+    const hy = horizonY();
+    markers.forEach((m) => {
+      const beyond = map.project(m.lngLat).y < hy + 6;
+      m.beyond = beyond;
+      m.el.classList.toggle("is-beyond", beyond);
+    });
+  }
+
   function updateEdges() {
     if (!edgesOn) return;
     const w = mapEl.clientWidth, h = mapEl.clientHeight;
@@ -271,8 +288,14 @@
     const off = [];
     markers.forEach((m, i) => {
       const p = map.project(m.lngLat);
-      if (p.x >= -8 && p.x <= w + 8 && p.y >= -8 && p.y <= h + 8) return;
-      const dx = p.x - cx, dy = p.y - cy;
+      if (!m.beyond && p.x >= -8 && p.x <= w + 8 && p.y >= -8 && p.y <= h + 8) return;
+      let dx = p.x - cx, dy = p.y - cy;
+      if (m.beyond) {
+        // point it "up and toward" the far point: use its direction on the flat map
+        const c = map.getCenter(), r = Math.PI / 180;
+        dx = (m.lngLat[0] - c.lng) * Math.cos(c.lat * r);
+        dy = -(m.lngLat[1] - c.lat);
+      }
       const t = Math.min(
         dx > 0 ? (box.r - cx) / dx : dx < 0 ? (box.l - cx) / dx : Infinity,
         dy > 0 ? (box.b - cy) / dy : dy < 0 ? (box.t - cy) / dy : Infinity
@@ -302,7 +325,7 @@
     for (let k = groups.length; k < chips.length; k++) chips[k].hidden = true;
   }
 
-  map.on("move", () => { placeCard(); updateEdges(); });
+  map.on("move", () => { updateHorizon(); placeCard(); updateEdges(); });
   map.on("zoom", updateFitLabel);
   map.on("resize", () => {
     if (persp) map.setPadding(perspPadding());

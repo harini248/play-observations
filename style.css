@@ -1,0 +1,245 @@
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: #000;
+  background: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+
+/* ── Header ─────────────────────────────────────────── */
+.site-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 20px;
+  padding: 26px 10px 24px;
+  border-bottom: 1px solid #8a8a8a;
+  font-size: 22px;
+}
+.site-nav { display: flex; gap: 40px; }
+.site-nav a { position: relative; }
+.site-nav a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -4px;
+  height: 1px; background: currentColor; transform: scaleX(0);
+  transition: transform .25s ease;
+}
+.site-nav a:hover::after, .site-nav a:focus-visible::after { transform: scaleX(1); }
+.menu-btn { display: none; }
+
+/* ── Page ───────────────────────────────────────────── */
+.observations h1 {
+  margin: 24px 0 22px;
+  text-align: center;
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* ── Map stage ──────────────────────────────────────── */
+.stage {
+  --tilt: 0deg;
+  position: relative;
+  height: calc(100vh - 180px);
+  min-height: 560px;
+  overflow: hidden;
+  perspective: 1100px;
+  perspective-origin: 50% 40%;
+  background: #fff;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.stage.is-dragging { cursor: grabbing; }
+
+.plane {
+  position: absolute;
+  left: 0; top: 0;
+  transform-origin: 0 0;
+  transform-style: preserve-3d;
+  transition: transform 1s cubic-bezier(.65, 0, .25, 1);
+  will-change: transform;
+}
+.stage.is-dragging .plane { transition: none; }
+
+.tiles { position: absolute; inset: 0; }
+.tiles img {
+  position: absolute; width: 256px; height: 256px;
+  /* lighten the base map so it reads like the Figma design */
+  filter: grayscale(1) brightness(1.06) contrast(1.05);
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.grid { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.grid line {
+  stroke: #111; stroke-width: 1.8; stroke-dasharray: 12 9;
+  transition: opacity .6s;
+}
+
+.markers { position: absolute; inset: 0; transform-style: preserve-3d; }
+.marker {
+  position: absolute; width: 0; height: 0;
+  transform-style: preserve-3d;
+}
+/* stands the pin upright when the map tilts, and keeps it the same on-screen size */
+.stand {
+  position: absolute; left: 0; top: 0; width: 0; height: 0;
+  transform-origin: 0 0;
+  transform: rotateX(calc(var(--tilt) * -1)) scale3d(var(--inv, 1), var(--inv, 1), var(--inv, 1));
+  transition: transform 1s cubic-bezier(.65, 0, .25, 1);
+}
+.stage.is-dragging .stand { transition: none; }
+.pop {
+  position: absolute; left: 0; top: 0; width: 0; height: 0;
+  transform: scale(0); opacity: 0;
+  transform-origin: 0 0;
+  transition: transform .5s cubic-bezier(.34, 1.56, .64, 1), opacity .35s ease;
+}
+.marker.is-shown .pop { transform: scale(1); opacity: 1; }
+
+.pin {
+  position: absolute; left: 0; top: 0;
+  width: 34px; height: 34px;
+  padding: 0; border: 0;
+  background: var(--c);
+  opacity: .78;
+  mix-blend-mode: multiply;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(-45deg);
+  transition: border-radius .6s ease, transform .6s ease, opacity .2s;
+  cursor: pointer;
+}
+.pin:hover, .pin:focus-visible { opacity: 1; outline: none; }
+.pin:focus-visible { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #000; }
+/* perspective view: dot becomes a map pin whose tip sits on the location */
+.stage.is-persp .pin {
+  width: 38px; height: 38px;
+  border-radius: 50% 50% 50% 0;
+  transform: translate(-50%, calc(-50% - 27px)) rotate(-45deg);
+}
+.marker.is-active .pin { opacity: 1; }
+
+/* ── View toggle ────────────────────────────────────── */
+.view-toggle {
+  position: absolute; top: 16px; left: 16px; z-index: 5;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 16px;
+  font-size: 16px;
+  background: rgba(255, 255, 255, .94);
+  border: 1px dashed #000; border-radius: 16px;
+  cursor: pointer;
+  transition: background .2s;
+}
+.view-toggle:hover { background: #fff; }
+.view-toggle:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+.view-toggle .ico {
+  fill: none; stroke: #000; stroke-width: 1.4;
+  transform-origin: 9px 9px;
+  transition: transform .4s ease;
+}
+.stage.is-top .view-toggle .ico { transform: perspective(30px) rotateX(35deg); }
+
+/* ── Legend ─────────────────────────────────────────── */
+.map-wrap { position: relative; margin: 0 20px; }
+.legend {
+  position: absolute; right: 10px; bottom: 28px; z-index: 5;
+  margin: 0; padding: 14px 28px 14px 18px;
+  list-style: none;
+  background: rgba(255, 255, 255, .9);
+  border: 1px dashed #000; border-radius: 22px;
+  font-size: 19px;
+}
+.legend li { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+.legend i {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--c); opacity: .85; flex: none;
+}
+
+.attribution {
+  position: absolute; left: 8px; bottom: 4px; z-index: 5; margin: 0;
+  font-size: 10px; color: #888;
+}
+
+/* ── Info card ──────────────────────────────────────── */
+.card {
+  position: absolute; z-index: 6;
+  width: 272px;
+  padding: 20px 18px 18px;
+  background: rgba(255, 255, 255, .96);
+  border: 2.5px dotted var(--c, #000);
+  border-radius: 20px;
+  font-size: 13px; line-height: 1.32;
+  transform-origin: 50% 100%;
+  animation: card-in .32s cubic-bezier(.34, 1.4, .64, 1);
+  cursor: auto;
+}
+.card[hidden] { display: none; }
+@keyframes card-in { from { opacity: 0; transform: translate(-50%, calc(-100% + 10px)) scale(.92); } }
+.card { transform: translate(-50%, -100%); }
+.card-title { margin: 0 24px 8px 0; font-size: 19px; font-weight: 600; }
+.card-desc { margin: 0 0 22px; }
+.card-meta { display: grid; grid-template-columns: 100px 1fr; margin: 0; }
+.card-meta dt { font-weight: 600; }
+.card-meta dd { margin: 0; }
+.card-insight-label { margin: 0; font-weight: 600; }
+.card-insight { margin: 0; }
+.card-close {
+  position: absolute; top: 10px; right: 12px;
+  width: 28px; height: 28px; padding: 0;
+  border: 0; background: none; font-size: 22px; line-height: 1;
+  cursor: pointer; color: #555;
+}
+.card-close:hover { color: #000; }
+
+/* ── Placeholder pages ──────────────────────────────── */
+.coming-soon { text-align: center; padding: 80px 20px; }
+.coming-soon h1 { font-size: 34px; font-weight: 600; margin: 0 0 12px; }
+.coming-soon p { color: #666; margin: 0; }
+
+/* ── Mobile ─────────────────────────────────────────── */
+@media (max-width: 720px) {
+  .site-header { margin: 0 14px; padding: 18px 4px 16px; font-size: 18px; }
+  .menu-btn {
+    display: grid; place-content: center; gap: 6px;
+    width: 44px; height: 44px; margin-right: -10px;
+    background: none; border: 0; cursor: pointer;
+  }
+  .menu-btn span { display: block; width: 22px; height: 1.5px; background: #000; transition: transform .25s; }
+  .menu-btn[aria-expanded="true"] span:first-child { transform: translateY(3.75px) rotate(45deg); }
+  .menu-btn[aria-expanded="true"] span:last-child { transform: translateY(-3.75px) rotate(-45deg); }
+  .site-nav {
+    position: absolute; top: 100%; left: -14px; right: -14px; z-index: 20;
+    flex-direction: column; gap: 0;
+    background: #fff; border-bottom: 1px solid #8a8a8a;
+    max-height: 0; overflow: hidden;
+    transition: max-height .3s ease;
+  }
+  .site-nav.is-open { max-height: 240px; }
+  .site-nav a { padding: 14px 18px; font-size: 20px; }
+  .site-nav a::after { display: none; }
+  .site-nav a[aria-current] { font-weight: 600; }
+
+  .observations h1 { font-size: 26px; margin: 18px 0 14px; }
+  .map-wrap { margin: 0; }
+  .stage { height: calc(100svh - 230px); min-height: 440px; }
+  .view-toggle { top: 10px; left: 10px; font-size: 14px; padding: 8px 12px; }
+  .legend {
+    position: static; display: flex; flex-wrap: wrap; justify-content: center;
+    gap: 4px 16px; margin: 0; padding: 12px 14px;
+    border: 0; border-top: 1px dashed #000; border-radius: 0; font-size: 14px; background: #fff;
+  }
+  .legend i { width: 18px; height: 18px; }
+  .card { width: min(272px, calc(100vw - 32px)); font-size: 12.5px; }
+  .card-title { font-size: 17px; }
+  .card-meta { grid-template-columns: 80px 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plane, .stand, .pin, .pop { transition-duration: 0s !important; }
+  .card { animation: none; }
+}
+.marker:not(.is-shown) .pin { pointer-events: none; }

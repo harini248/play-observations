@@ -18,13 +18,42 @@
   const legend = document.querySelector(".legend");
 
   // ── Legend ──
+  // Each legend item is a filter button. Click again (or "Show all") to clear.
   for (const key in CATEGORIES) {
     const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.dataset.cat = key;
+    b.setAttribute("aria-pressed", "false");
     const dot = document.createElement("i");
     dot.style.setProperty("--c", CATEGORIES[key].color);
-    li.append(dot, document.createTextNode(CATEGORIES[key].label));
+    const n = OBSERVATIONS.filter((o) => o.category === key).length;
+    const count = document.createElement("span");
+    count.className = "legend-n";
+    count.textContent = n;
+    b.append(dot, document.createTextNode(CATEGORIES[key].label), count);
+    b.addEventListener("click", () => setFilter(filter === key ? null : key));
+    li.appendChild(b);
     legend.appendChild(li);
   }
+  const clearLi = document.createElement("li");
+  clearLi.className = "legend-clear";
+  clearLi.innerHTML = `<button type="button">Show all</button>`;
+  clearLi.firstChild.addEventListener("click", () => setFilter(null));
+  legend.appendChild(clearLi);
+
+  // ── Category filter (shared with the card deck via a "playfilter" event) ──
+  let filter = null;
+  function setFilter(cat, fromEvent) {
+    filter = cat || null;
+    legend.classList.toggle("is-filtered", !!filter);
+    legend.querySelectorAll("button[data-cat]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.cat === filter));
+    markers.forEach((m) => m.el.classList.toggle("is-filtered", !!filter && m.data.category !== filter));
+    if (sel > -1 && filter && markers[sel].data.category !== filter) closeCard();
+    updateEdges();
+    if (!fromEvent) document.dispatchEvent(new CustomEvent("playfilter", { detail: filter }));
+  }
+  document.addEventListener("playfilter", (e) => { if (e.detail !== filter) setFilter(e.detail, true); });
 
   // ── Map ──
   const map = new maplibregl.Map({
@@ -150,7 +179,7 @@
     card.querySelector(".card-desc").textContent = o.description;
     card.querySelector(".c-when").textContent = o.when;
     card.querySelector(".c-where").textContent = o.where;
-    card.querySelector(".c-people").textContent = o.people;
+    card.querySelector(".c-people").textContent = o.group || "—";
     card.querySelector(".card-insight").textContent = `“${o.insight}”`;
     card.querySelector(".card-more").href = `observation.html?id=${encodeURIComponent(o.id)}`;
     card.hidden = false;
@@ -178,7 +207,7 @@
   });
   fitBtn.addEventListener("click", () => {
     if (fitBtn.classList.contains("is-back")) goFocus();
-    else fitPoints(markers.map((_, i) => i));
+    else fitPoints(markers.map((_, i) => i).filter((i) => !filter || markers[i].data.category === filter));
   });
   stage.querySelector(".zoom-in").addEventListener("click", () => map.zoomIn({ duration: 400 }));
   stage.querySelector(".zoom-out").addEventListener("click", () => map.zoomOut({ duration: 400 }));
@@ -226,6 +255,7 @@
     const box = { l: 14 + 46, r: w - 14 - 46, t: w < 600 ? 62 : 74, b: h - 22 };
     const off = [];
     markers.forEach((m, i) => {
+      if (filter && m.data.category !== filter) return;
       const p = map.project(m.lngLat);
       if (!m.beyond && p.x >= -8 && p.x <= w + 8 && p.y >= -8 && p.y <= h + 8) return;
       let dx = p.x - cx, dy = p.y - cy;
@@ -273,7 +303,10 @@
   });
 
   // Let other parts of the page (the card deck) drive the map.
-  window.PlayMap = { select: (i) => select(i) };
+  window.PlayMap = {
+    select: (i) => select(i),
+    showCategory: (cat) => { setFilter(cat); fitPoints(markers.map((_, i) => i).filter((i) => markers[i].data.category === cat)); },
+  };
 
   // ── Start: dots appear a second after the map has loaded ──
   setPersp(false);

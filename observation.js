@@ -22,7 +22,26 @@
     $(".d-quote").textContent = `“${o.insight}”`;
     $(".d-when").textContent = o.when;
     $(".d-where").textContent = o.where;
-    $(".d-people").textContent = o.people;
+    $(".d-people").textContent = o.group || "—";
+
+    // ── How the play worked: the observer's form answers ──
+    const short = (s) => (s || "").replace(/\s*\(.*\)\s*$/, "").trim();     // "Challenge (Can I?)" → "Challenge"
+    const tags = [o.domain, o.mode, o.medium, o.selfObserved ? "Observer took part" : "Observed from outside"].filter(Boolean);
+    $(".how-tags").innerHTML = tags.map((x) => `<span>${esc(x)}</span>`).join("");
+    const how = [
+      ["Who was playing", "", o.players],
+      ["What made it feel safe", o.trust && o.trust.factor, o.trust && o.trust.why],
+      ["What pulled them in", o.pull && o.pull.reason, o.pull && o.pull.why],
+      ["What made it playful", o.playful && o.playful.quality, o.playful && o.playful.why],
+      ["Signs it was play", o.signs && short(o.signs.kind), o.signs && o.signs.why],
+      ["Most important tool", "", o.tool],
+      ["Anything else", "", o.extra],
+    ].filter(([, , text]) => text);
+    $(".how-grid").innerHTML = how.map(([label, key, text]) => `
+      <div class="how-item">
+        <p class="how-label">${esc(label)}${key ? ` <em>${esc(key)}</em>` : ""}</p>
+        <p class="how-text">${esc(text)}</p>
+      </div>`).join("");
 
     // ── Work out what links this observation to the others ──
     const day = (x) => x.when.split(",").slice(0, 2).join(",").trim();               // "Tue, Oct 13"
@@ -32,25 +51,30 @@
       let h = +m[1] % 12; if (m[3].toLowerCase() === "pm") h += 12;
       return h;
     };
-    const size = (x) => parseInt(x.people, 10);
-    const km = (a, b) => {
+        const km = (a, b) => {
       const r = Math.PI / 180, dx = (b.lng - a.lng) * r * Math.cos(((a.lat + b.lat) / 2) * r), dy = (b.lat - a.lat) * r;
       return Math.hypot(dx, dy) * 6371;
     };
     const late = (x) => { const h = hour(x); return h !== null && h < 5; };
     const fmtKm = (d) => (d < 1 ? `${Math.round(d * 1000 / 10) * 10} m away` : `${d.toFixed(d < 10 ? 1 : 0)} km away`);
 
+    const same = (p, q) => p && q && p.toLowerCase() === q.toLowerCase();
     const links = OBSERVATIONS.map((x, i) => {
       if (i === idx) return null;
       const why = [];
       const d = km(o, x);
+      if (x.category === o.category) why.push(`Also ${cat.label}`);
+      if (same(o.pull && o.pull.reason, x.pull && x.pull.reason)) why.push(`Pulled in by ${short(o.pull.reason).toLowerCase()}`);
+      if (same(o.trust && o.trust.factor, x.trust && x.trust.factor)) why.push(`Safe because of ${o.trust.factor.toLowerCase()}`);
+      if (same(o.playful && o.playful.quality, x.playful && x.playful.quality)) why.push(`Playful through ${o.playful.quality.toLowerCase()}`);
       if (day(x) === day(o)) why.push(`Same day, ${day(o)}`);
       if (late(o) && late(x)) why.push("Both in the middle of the night");
-      if (!isNaN(size(o)) && size(x) === size(o)) why.push(`Same group size: ${size(o)}`);
-      if (x.category === o.category) why.push(`Also ${cat.label}`);
-      if (d < 0.2) why.push(fmtKm(d));
-      return why.length ? { i, x, why, d } : null;
-    }).filter(Boolean).sort((a, b) => b.why.length - a.why.length || a.d - b.d);
+      if (same(o.group, x.group) && o.group === "Individual") why.push("Both solo");
+      if (d < 0.15) why.push(fmtKm(d));
+      // need at least two things in common, or one very specific one
+      const strong = why.some((w) => /^Same day|middle of the night|away$/.test(w));
+      return why.length >= 2 || strong ? { i, x, why, d } : null;
+    }).filter(Boolean).sort((a, b) => b.why.length - a.why.length || a.d - b.d).slice(0, 8);
 
     // Weekly reports this observation connects to
     $(".links-reports").innerHTML = (o.reports || []).map((r) => {

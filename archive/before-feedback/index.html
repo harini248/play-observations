@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Play Observations · ARTG 3400</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">ARTG 3400</a>
+    <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+      <span></span><span></span>
+    </button>
+    <nav id="site-nav" class="site-nav">
+      <a href="play.html">Play</a>
+      <a href="index.html" aria-current="page">Observations</a>
+      <a href="about.html">About</a>
+    </nav>
+  </header>
+
+  <main class="observations">
+    <h1>Play Observations</h1>
+    <p class="intro"><span class="intro-def"></span> <a class="intro-link" href="play.html">How my definition evolved →</a></p>
+
+    <div class="map-wrap">
+    <section class="stage is-top" aria-label="Map of play observations">
+      <div class="map"></div>
+
+      <div class="edges" aria-label="Points outside the view"></div>
+
+      <div class="controls">
+        <button class="view-toggle" type="button" aria-pressed="false">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path class="ico" d="M2 5h14v8H2z"/></svg>
+          <span>Perspective view</span>
+        </button>
+        <button class="fit-btn" type="button">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path class="ico-fit" d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4"/></svg>
+          <span>See all points</span>
+        </button>
+      </div>
+
+      <div class="zoom-ctrls">
+        <button class="zoom-in" type="button" aria-label="Zoom in">+</button>
+        <button class="zoom-out" type="button" aria-label="Zoom out">−</button>
+      </div>
+
+      <article class="card" role="dialog" aria-live="polite" hidden>
+        <button class="card-close" type="button" aria-label="Close">×</button>
+        <h2 class="card-title"></h2>
+        <p class="card-desc"></p>
+        <dl class="card-meta">
+          <dt>When</dt><dd class="c-when"></dd>
+          <dt>Where</dt><dd class="c-where"></dd>
+          <dt>Group</dt><dd class="c-people"></dd>
+        </dl>
+        <p class="card-insight-label">Insight</p>
+        <p class="card-insight"></p>
+        <a class="card-more" href="#">View full observation →</a>
+      </article>
+
+    </section>
+    <ul class="legend" aria-label="Filter by feeling"></ul>
+    </div>
+
+    <section class="everywhere" aria-labelledby="everywhere-title">
+      <p class="eyebrow">My Observations</p>
+      <h2 id="everywhere-title">Play is Everywhere.</h2>
+      <p class="lede">Over the course of 4–5 weeks, I recorded observations of play in the real world. Pick one to find it on the map, or open it for the full story.</p>
+      <div class="deck" role="list"></div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="data.js"></script>
+  <script src="reports.js"></script>
+  <script src="basemap.js"></script>
+  <script src="nav.js"></script>
+  <script src="map.js"></script>
+  <script src="deck.js"></script>
+</body>
+</html>

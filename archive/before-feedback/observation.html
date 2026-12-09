@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Observation · ARTG 3400</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">ARTG 3400</a>
+    <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+      <span></span><span></span>
+    </button>
+    <nav id="site-nav" class="site-nav">
+      <a href="play.html">Play</a>
+      <a href="index.html">Observations</a>
+      <a href="about.html">About</a>
+    </nav>
+  </header>
+
+  <main class="detail">
+    <a class="back" href="index.html">← All observations</a>
+
+    <article class="detail-main">
+      <header class="detail-head">
+        <p class="obs-cat"><i></i><span class="d-cat"></span></p>
+        <h1 class="d-title"></h1>
+        <p class="d-desc"></p>
+      </header>
+
+      <div class="detail-grid">
+        <div class="detail-info">
+          <blockquote class="d-quote"></blockquote>
+          <dl class="d-meta">
+            <dt>When</dt><dd class="d-when"></dd>
+            <dt>Where</dt><dd class="d-where"></dd>
+            <dt>Group</dt><dd class="d-people"></dd>
+          </dl>
+        </div>
+        <div class="mini-map" aria-label="Map of where this happened"></div>
+      </div>
+    </article>
+
+    <section class="how" aria-labelledby="how-title">
+      <h2 id="how-title">How the play worked</h2>
+      <div class="how-tags"></div>
+      <div class="how-grid"></div>
+    </section>
+
+    <section class="links" aria-labelledby="links-title">
+      <h2 id="links-title">Connected to</h2>
+      <p class="links-lede">Every observation shares something with the others. Here’s what links this one to the rest of the project.</p>
+      <div class="links-reports"></div>
+      <div class="links-obs"></div>
+    </section>
+
+    <nav class="pager" aria-label="More observations"></nav>
+  </main>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="data.js"></script>
+  <script src="reports.js"></script>
+  <script src="basemap.js"></script>
+  <script src="nav.js"></script>
+  <script src="observation.js"></script>
+</body>
+</html>

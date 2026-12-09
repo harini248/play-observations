@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Play · ARTG 3400</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">ARTG 3400</a>
+    <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+      <span></span><span></span>
+    </button>
+    <nav id="site-nav" class="site-nav">
+      <a href="play.html" aria-current="page">Play</a>
+      <a href="index.html">Observations</a>
+      <a href="about.html">About</a>
+    </nav>
+  </header>
+
+  <main class="play-page">
+    <section class="final">
+      <h1>Play: Final Form</h1>
+      <div class="final-def"></div>
+      <p class="final-note">This is where my definition landed after four weeks of observing. Scroll down to watch it change week by week.</p>
+    </section>
+
+    <section class="evolution" aria-label="How my definition of play changed">
+      <aside class="def-panel" aria-live="polite">
+        <nav class="def-dots" aria-label="Weeks"></nav>
+        <p class="def-week"></p>
+        <p class="def-text"></p>
+        <p class="def-key"><mark>Highlighted</mark> words are new that week.</p>
+      </aside>
+      <div class="reports"></div>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="reports.js"></script>
+  <script src="nav.js"></script>
+  <script src="play.js"></script>
+</body>
+</html>
